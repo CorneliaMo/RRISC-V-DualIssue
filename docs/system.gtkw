@@ -1,0 +1,38 @@
+[size] 2010 840
+[pos] 0 0
+*-4.150000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+@28
+Top.clock
+Top.reset
+@22
+Top.io_pc[31:0]
+Top.io_lane_0_decoded_inst[31:0]
+Top.io_lane_1_decoded_inst[31:0]
+Top.io_lane_0_a[31:0]
+Top.io_lane_1_a[31:0]
+Top.io_lane_0_decoded_imm[31:0]
+Top.io_lane_1_decoded_imm[31:0]
+@28
+Top.io_hazards_regRaw
+Top.io_lane_1_issued
+Top.io_lane_0_regWrite
+Top.io_lane_1_regWrite
+@22
+Top.io_lane_0_wb[31:0]
+Top.io_lane_1_wb[31:0]
+Top.io_regs_0[31:0]
+Top.io_regs_30[31:0]
+Top.io_regs_31[31:0]
+Top.io_regs_5[31:0]
+@28
+Top.io_lane_0_memWrite
+Top.io_lane_1_memWrite
+@22
+Top.io_lane_0_alu[31:0]
+Top.io_lane_1_alu[31:0]
+Top.io_lane_0_b[31:0]
+Top.io_lane_1_b[31:0]
+Top.io_inspect[31:0]
+Top.io_data[31:0]
+@28
+Top.io_done

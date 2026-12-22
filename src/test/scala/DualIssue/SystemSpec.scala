@@ -48,6 +48,16 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
       c.io.regs(30).expect(0x141.U)
       c.io.regs(31).expect(15.U)
       c.io.data.expect(expected.U)
+      // Leave a full idle cycle in VCD and check quiescence after retirement.
+      val endPC = c.io.pc.peek().litValue
+      c.clock.step()
+      c.io.pc.expect(endPC.U)
+      c.io.data.expect(expected.U)
+      for (lane <- c.io.lane) {
+        lane.issued.expect(false.B)
+        lane.regWrite.expect(false.B)
+        lane.memWrite.expect(false.B)
+      }
       println(f"$name mem[0x110]=0x${c.io.data.peek().litValue.toInt}%x")
     }
   }

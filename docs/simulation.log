@@ -1,0 +1,36 @@
+dual cycle=0 pc=0x0000 inst=10000513 wb=00000100 store=0 | inst=00a00293 wb=0000000a store=0
+dual cycle=1 pc=0x0008 inst=00552023 wb=00000100 store=1 | inst=01400293 wb=00000014 store=0
+dual cycle=2 pc=0x0010 inst=00552223 wb=00000104 store=1 | inst=12300293 wb=00000123 store=0
+dual cycle=3 pc=0x0018 inst=00552423 wb=00000108 store=1 | inst=01f00293 wb=0000001f store=0
+dual cycle=4 pc=0x0020 inst=00552623 wb=0000010c store=1 | inst=00052303 wb=0000000a store=0
+dual cycle=5 pc=0x0028 inst=00452383 wb=00000014 store=0 | inst=00852e03 wb=00000123 store=0
+dual cycle=6 pc=0x0030 inst=00c52e83 wb=0000001f store=0 | inst=00736f33 wb=0000001e store=0
+dual cycle=7 pc=0x0038 inst=01cf0f33 wb=00000141 store=0 | inst=00feff93 wb=0000000f store=0
+dual cycle=8 pc=0x0040 inst=01ff42b3 wb=0000014e store=0 | inst=00000013 wb=00000000 store=0
+dual cycle=9 pc=0x0048 inst=00552823 wb=00000110 store=1 | inst=00000013 wb=00000000 store=0
+dual mem[0x110]=0x14e
+raw cycle=0 pc=0x0000 inst=10000513 wb=00000100 store=0 | inst=00a00293 wb=0000000a store=0
+raw cycle=1 pc=0x0008 inst=00552023 wb=00000100 store=1 | inst=01400293 wb=00000014 store=0
+raw cycle=2 pc=0x0010 inst=00552223 wb=00000104 store=1 | inst=12300293 wb=00000123 store=0
+raw cycle=3 pc=0x0018 inst=00552423 wb=00000108 store=1 | inst=01f00293 wb=0000001f store=0
+raw cycle=4 pc=0x0020 inst=00552623 wb=0000010c store=1 | inst=00052303 wb=0000000a store=0
+raw cycle=5 pc=0x0028 inst=00452383 wb=00000014 store=0 | inst=00852e03 wb=00000123 store=0
+raw cycle=6 pc=0x0030 inst=00c52e83 wb=0000001f store=0 | inst=00736f33 wb=0000001e store=0
+raw cycle=7 pc=0x0038 inst=01cf0f33 wb=00000141 store=0 | inst=00feff93 wb=0000000f store=0
+raw cycle=8 pc=0x0040 inst=01ff42b3 wb=0000014e store=0 | inst=00552823 wb=00000110 store=1
+raw mem[0x110]=0x1f
+raw cycle=0 pc=0x0000 inst=10000513 wb=00000100 store=0 | inst=00a00293 wb=0000000a store=0
+raw cycle=1 pc=0x0008 inst=00552023 wb=00000100 store=1 | inst=01400293 wb=00000014 store=0
+raw cycle=2 pc=0x0010 inst=00552223 wb=00000104 store=1 | inst=12300293 wb=00000123 store=0
+raw cycle=3 pc=0x0018 inst=00552423 wb=00000108 store=1 | inst=01f00293 wb=0000001f store=0
+raw cycle=4 pc=0x0020 inst=00552623 wb=0000010c store=1 | inst=00052303 wb=0000000a store=0
+raw cycle=5 pc=0x0028 inst=00452383 wb=00000014 store=0 | inst=00852e03 wb=00000123 store=0
+raw cycle=6 pc=0x0030 inst=00c52e83 wb=0000001f store=0 | inst=00736f33 wb=0000001e store=0
+raw cycle=7 pc=0x0038 inst=01cf0f33 wb=00000141 store=0 | inst=00feff93 wb=0000000f store=0
+raw cycle=8 pc=0x0040 inst=01ff42b3 wb=0000014e store=0 | inst=00552823 wb=00000110 store=0
+raw cycle=9 pc=0x0044 inst=00552823 wb=00000110 store=1 | inst=00000013 wb=00000000 store=0
+raw mem[0x110]=0x14e
+[info] Total number of tests run: 12
+[info] Suites: completed 7, aborted 0
+[info] Tests: succeeded 12, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
