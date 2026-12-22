@@ -8,12 +8,15 @@ Top.reset
 Top.io_pc[31:0]
 Top.io_lane_0_decoded_inst[31:0]
 Top.io_lane_1_decoded_inst[31:0]
+Top.io_lane_0_issuedInst[31:0]
+Top.io_lane_1_issuedInst[31:0]
 Top.io_lane_0_a[31:0]
 Top.io_lane_1_a[31:0]
 Top.io_lane_0_decoded_imm[31:0]
 Top.io_lane_1_decoded_imm[31:0]
 @28
 Top.io_hazards_regRaw
+Top.io_lane_0_issued
 Top.io_lane_1_issued
 Top.io_lane_0_regWrite
 Top.io_lane_1_regWrite

@@ -14,6 +14,8 @@ object Program {
 class LaneTrace extends Bundle {
   val decoded = new Decoded
   val issued = Bool()
+  // Preserve the decoded candidate for debugging; bubbles display ADDI x0,x0,0.
+  val issuedInst = UInt(32.W)
   val a, b, alu, wb = UInt(32.W)
   val regWrite, memWrite = Bool()
 }
@@ -78,6 +80,7 @@ class Top(program: Seq[BigInt], protect: Boolean = true) extends Module {
   for (i <- 0 until 2) {
     val l = lanes(i)
     l.issued := (if (i == 0) valid(0) else second) && !reset.asBool
+    l.issuedInst := Mux(l.issued, d(i).inst, NOP)
     l.regWrite := l.issued && d(i).writes
     l.memWrite := l.issued && d(i).store
     when(l.regWrite) { rf(d(i).rd) := l.wb }

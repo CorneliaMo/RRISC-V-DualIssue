@@ -15,10 +15,20 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
         c.io.pc.expect((if (protect && cycle == 9) 68 else 8 * cycle).U)
         if (protect && cycle == 8) {
           c.io.hazards.regRaw.expect(true.B)
+          b.decoded.inst.expect("h00552823".U) // sw t0,16(a0) is still a candidate
+          b.issuedInst.expect("h00000013".U)
           b.issued.expect(false.B)
           b.memWrite.expect(false.B)
         }
+        if (protect && cycle == 9) {
+          a.issuedInst.expect("h00552823".U) // replay in the older slot
+          a.memWrite.expect(true.B)
+          b.issued.expect(false.B)
+          b.issuedInst.expect(19.U)
+        }
         if (cycle == 0) {
+          a.issuedInst.expect("h10000513".U)
+          b.issuedInst.expect("h00a00293".U)
           a.a.expect(0.U)
           b.a.expect(0.U)
           a.decoded.imm.expect(256.U)
@@ -55,12 +65,32 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
       c.io.data.expect(expected.U)
       for (lane <- c.io.lane) {
         lane.issued.expect(false.B)
+        lane.issuedInst.expect(19.U)
         lane.regWrite.expect(false.B)
         lane.memWrite.expect(false.B)
       }
       println(f"$name mem[0x110]=0x${c.io.data.peek().litValue.toInt}%x")
     }
   }
+  "Issue trace" should "distinguish reset and tail bubbles from an issued software NOP" in {
+    test(new Top(Seq[BigInt](0x00100093, 19, 0x00200113))) { c =>
+      c.reset.poke(true.B)
+      c.clock.step()
+      for (lane <- c.io.lane) {
+        lane.issued.expect(false.B)
+        lane.issuedInst.expect(19.U)
+      }
+      c.reset.poke(false.B)
+      val younger = c.io.lane(1)
+      younger.issued.expect(true.B)
+      younger.issuedInst.expect(19.U)
+      c.clock.step()
+      c.io.lane(0).issuedInst.expect(0x00200113.U)
+      younger.issued.expect(false.B)
+      younger.issuedInst.expect(19.U)
+    }
+  }
+
   "System" should "store the XOR result with software padding" in runImage("dual",10,334)
   it should "expose a stale store without padding" in runImage("raw",9,31)
   it should "replay the dependent store with protection" in runImage("raw",10,334,true)
