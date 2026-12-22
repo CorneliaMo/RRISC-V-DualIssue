@@ -1,0 +1,30 @@
+name: RRISC-V regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: sbt/setup-sbt@v1
+      - run: sudo apt-get update && sudo apt-get install -y verilator build-essential
+      - name: Test both cores
+        run: |
+          set -o pipefail
+          sbt clean test | tee simulation.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation
+          path: |
+            simulation.log
+            test_run_dir/**/*.vcd
+            target/test-reports/*.xml
