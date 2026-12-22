@@ -18,8 +18,13 @@ class LaneTrace extends Bundle {
   val regWrite, memWrite = Bool()
 }
 
-class Top(program: Seq[BigInt]) extends Module {
+class Conflicts extends Bundle {
+  val regRaw, regWaw, memRaw, memWaw, twoStores = Bool()
+}
+
+class Top(program: Seq[BigInt], protect: Boolean = true) extends Module {
   val io = IO(new Bundle {
+    val hazards = Output(new Conflicts)
     val pc = Output(UInt(32.W))
     val done = Output(Bool())
     val lane = Output(Vec(2, new LaneTrace))
@@ -55,7 +60,19 @@ class Top(program: Seq[BigInt]) extends Module {
     l.wb := Mux(d(i).load, mem(l.alu(15,2)), l.alu)
   }
   // One physical store port. Re-fetch the younger store next cycle.
-  val blocked = d(0).store && d(1).store
+  val h = io.hazards
+  val older = d(0)
+  val younger = d(1)
+  h.regRaw := older.writes && (
+    (younger.uses1 && older.rd === younger.rs1) ||
+    (younger.uses2 && older.rd === younger.rs2))
+  h.regWaw := older.writes && younger.writes && older.rd === younger.rd
+  val sameWord = lanes(0).alu(15,2) === lanes(1).alu(15,2)
+  h.memRaw := older.store && younger.load && sameWord
+  h.twoStores := older.store && younger.store
+  h.memWaw := h.twoStores && sameWord
+  // Store-port arbitration remains active even in the teaching demo.
+  val blocked = h.twoStores || (protect.B && (h.regRaw || h.regWaw || h.memRaw))
   val second = valid(1) && !blocked
   when(valid(0)) { pc := pc + Mux(second, 8.U, 4.U) }
   for (i <- 0 until 2) {

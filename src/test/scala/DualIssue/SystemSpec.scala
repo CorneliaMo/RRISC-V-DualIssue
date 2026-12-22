@@ -5,14 +5,19 @@ import chiseltest._
 import org.scalatest.flatspec.AnyFlatSpec
 
 class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
-  private def runImage(name: String, cycles: Int, expected: Int): Unit = {
+  private def runImage(name: String, cycles: Int, expected: Int, protect: Boolean = false): Unit = {
     val image = Program.read(s"src/hex/$name.hex")
-    test(new Top(image)).withAnnotations(Seq(WriteVcdAnnotation)) { c =>
+    test(new Top(image, protect)).withAnnotations(Seq(WriteVcdAnnotation)) { c =>
       c.io.inspect.poke(0x110.U)
       val a = c.io.lane(0)
       val b = c.io.lane(1)
       for (cycle <- 0 until cycles) {
-        c.io.pc.expect((8 * cycle).U)
+        c.io.pc.expect((if (protect && cycle == 9) 68 else 8 * cycle).U)
+        if (protect && cycle == 8) {
+          c.io.hazards.regRaw.expect(true.B)
+          b.issued.expect(false.B)
+          b.memWrite.expect(false.B)
+        }
         if (cycle == 0) {
           a.a.expect(0.U)
           b.a.expect(0.U)
@@ -48,4 +53,5 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
   }
   "System" should "store the XOR result with software padding" in runImage("dual",10,334)
   it should "expose a stale store without padding" in runImage("raw",9,31)
+  it should "replay the dependent store with protection" in runImage("raw",10,334,true)
 }
