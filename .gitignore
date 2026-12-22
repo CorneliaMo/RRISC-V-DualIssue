@@ -1,0 +1,8 @@
+target/
+project/target/
+project/project/
+test_run_dir/
+generated/
+.bsp/
+.metals/
+.idea/
