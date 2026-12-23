@@ -12,6 +12,8 @@ class HazardSpec extends AnyFlatSpec with ChiselScalatestTester {
     }
 
   "Issue" should "serialize true RAW and WAW, allowing WAR and immediate aliases" in {
+    // 先由 x1 的 RAW 触发重发，随后两条指令都写 x2，按顺序得到 6、7。
+    // 再检查立即数 2 不会被当成 x2，最后验证先读 x3 再写 x3 的 WAR 可以并行。
     check("00500093 00108113 00700113 00200193 00118293 00600193") { c =>
       c.io.hazards.regRaw.expect(true.B)
       c.io.lane(1).regWrite.expect(false.B)
@@ -32,6 +34,7 @@ class HazardSpec extends AnyFlatSpec with ChiselScalatestTester {
     }
   }
   it should "compare physical words and replay same-address loads and stores" in {
+    // 同址 SW→LW 必须等写入 5 后再读。后面的同址双 SW 分两拍提交，观察口先看到 5 再看到 9。
     check("00500093 00900113 00102023 00002183 00000013 00102023 00202023") { c =>
       c.clock.step()
       c.io.hazards.memRaw.expect(true.B)
@@ -47,6 +50,7 @@ class HazardSpec extends AnyFlatSpec with ChiselScalatestTester {
     }
   }
   it should "arbitrate independent stores then read the older value before overwrite" in {
+    // 地址 0 和 4 不同，两条 SW 只争用写端口。最后的同址 LW→SW 应读到旧值 5，再覆盖为 9。
     check("00500093 00900113 00102023 00202223 00002183 00002203 00202023") { c =>
       c.clock.step()
       c.io.hazards.twoStores.expect(true.B)

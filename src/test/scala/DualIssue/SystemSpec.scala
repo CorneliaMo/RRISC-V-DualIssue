@@ -5,6 +5,7 @@ import chiseltest._
 import org.scalatest.flatspec.AnyFlatSpec
 
 class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
+  // 本辅助函数默认关闭保护以复现错误，Top 自身默认开启。三个用例各自生成一份 Top.vcd。
   private def runImage(name: String, cycles: Int, expected: Int, protect: Boolean = false): Unit = {
     val image = Program.read(s"src/hex/$name.hex")
     test(new Top(image, protect)).withAnnotations(Seq(WriteVcdAnnotation)) { c =>
@@ -13,6 +14,7 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
       val b = c.io.lane(1)
       for (cycle <- 0 until cycles) {
         c.io.pc.expect((if (protect && cycle == 9) 68 else 8 * cycle).U)
+        // 从 0 计数的第 8 拍对应 PC=0x40。候选 SW 保留原编码，但不得把旧 x5=0x1F 写进内存。
         if (protect && cycle == 8) {
           c.io.hazards.regRaw.expect(true.B)
           b.decoded.inst.expect("h00552823".U) // sw t0,16(a0) is still a candidate
@@ -20,6 +22,7 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
           b.issued.expect(false.B)
           b.memWrite.expect(false.B)
         }
+        // PC 只前进 4 字节，同一条 SW 在第一槽重发，此时已能读到 XOR 的结果 0x14E。
         if (protect && cycle == 9) {
           a.issuedInst.expect("h00552823".U) // replay in the older slot
           a.memWrite.expect(true.B)
@@ -34,6 +37,7 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
           a.decoded.imm.expect(256.U)
           b.decoded.imm.expect(10.U)
         }
+        // SW 看写数据 b，LW 看写回值 wb。两次地址都应为 0x104，数据均为十进制 20。
         if (cycle == 2) {
           a.memWrite.expect(true.B)
           a.alu.expect(0x104.U)
@@ -43,6 +47,7 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
           a.alu.expect(0x104.U)
           a.wb.expect(20.U)
         }
+        // ADD 与 ANDI 在同一拍产生两个有效写回，程序结束后再核对 x30、x31 的实际值。
         if (cycle == 7) {
           a.regWrite.expect(true.B)
           b.regWrite.expect(true.B)
@@ -54,6 +59,7 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
         c.clock.step()
       }
       c.io.done.expect(true.B)
+      // 即使 SW 写错，XOR 仍会正确更新 x5。必须再检查 io.data 才能区分三组实验。
       c.io.regs(5).expect(0x14e.U)
       c.io.regs(30).expect(0x141.U)
       c.io.regs(31).expect(15.U)
@@ -91,6 +97,7 @@ class SystemSpec extends AnyFlatSpec with ChiselScalatestTester {
     }
   }
 
+  // 334 即 0x14E，31 即旧值 0x1F。第二组故意验证缺少保护时的错误结果，第三组用相同程序验证修复。
   "System" should "store the XOR result with software padding" in runImage("dual",10,334)
   it should "expose a stale store without padding" in runImage("raw",9,31)
   it should "replay the dependent store with protection" in runImage("raw",10,334,true)

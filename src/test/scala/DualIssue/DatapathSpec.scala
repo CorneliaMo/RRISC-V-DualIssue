@@ -13,6 +13,7 @@ class DatapathSpec extends AnyFlatSpec with ChiselScalatestTester {
       "0080e493","fff0c513", // ori, xori
       "00100013","00200013").map(BigInt(_,16))
     test(new Top(program)) { c =>
+      // 最后一组分别尝试把 1、2 写入 x0。先检查两个写使能都被屏蔽，再跨过时钟沿核对寄存器。
       c.clock.step(5)
       for (i <- 0 until 2) c.io.lane(i).regWrite.expect(false.B)
       c.clock.step()
@@ -26,6 +27,7 @@ class DatapathSpec extends AnyFlatSpec with ChiselScalatestTester {
     val program = Seq("00800093","02a00113","00000013","fe20ae23",
       "00402183","ffc0a203","00302423").map(BigInt(_,16))
     test(new Top(program)) { c =>
+      // 第二槽 SW 用 8−4 定位地址 4。随后两条 LW 分别用 0+4、8−4 读取同一个字。
       c.io.inspect.poke(4.U)
       c.clock.step(2)
       c.io.data.expect(42.U)
